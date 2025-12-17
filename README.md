@@ -1,97 +1,169 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Minipidia
 
-# Getting Started
+영화 검색 및 저장 앱 - TMDB API와 Firebase를 활용한 iOS 앱
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 주요 기능
 
-## Step 1: Start Metro
+- 🎬 TMDB API를 통한 영화 검색
+- 🔥 Firebase Auth를 통한 사용자 인증
+- 📚 Firestore를 통한 영화 저장 및 관리
+- ⭐ 영화 상세 정보 확인
+- 💾 저장한 영화 목록 관리
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 기술 스택
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- React Native 0.83.0
+- TypeScript
+- Firebase (Auth, Firestore)
+- TMDB API
+- React Navigation
 
-```sh
-# Using npm
+## 프로젝트 구조
+
+```
+src/
+├── screens/          # 화면 컴포넌트
+│   ├── HomeScreen.tsx
+│   ├── SearchScreen.tsx
+│   ├── MovieDetailScreen.tsx
+│   └── SavedMoviesScreen.tsx
+├── navigation/       # 네비게이션 설정
+│   ├── AppNavigator.tsx
+│   └── types.ts
+├── services/         # API 서비스
+│   ├── tmdb.service.ts
+│   └── firestore.service.ts
+├── types/            # TypeScript 타입 정의
+│   └── movie.ts
+├── config/           # 설정 파일
+│   ├── firebase.ts
+│   └── tmdb.ts
+└── components/       # 재사용 가능한 컴포넌트
+```
+
+## 설치 및 실행
+
+### 1. 의존성 설치
+
+```bash
+npm install
+```
+
+### 2. iOS 설정
+
+```bash
+cd ios
+bundle install
+bundle exec pod install
+cd ..
+```
+
+### 3. 환경 변수 설정
+
+`.env` 파일을 생성하고 다음 값들을 설정하세요:
+
+```env
+TMDB_API_KEY=your_tmdb_api_key
+FIREBASE_API_KEY=your_firebase_api_key
+FIREBASE_AUTH_DOMAIN=your_project_id.firebaseapp.com
+FIREBASE_PROJECT_ID=your_project_id
+FIREBASE_STORAGE_BUCKET=your_project_id.appspot.com
+FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+FIREBASE_APP_ID=your_app_id
+```
+
+### 4. Firebase 설정
+
+1. [Firebase Console](https://console.firebase.google.com/)에서 프로젝트 생성
+2. iOS 앱 추가
+3. `GoogleService-Info.plist` 파일을 다운로드하여 `ios/minipidia/` 폴더에 추가
+4. Firestore Database 생성
+5. Authentication에서 이메일/비밀번호 인증 활성화
+
+### 5. TMDB API 키 발급
+
+1. [TMDB](https://www.themoviedb.org/)에서 계정 생성
+2. Settings > API에서 API 키 발급
+
+### 6. 앱 실행
+
+```bash
+# Metro 서버 시작
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+# iOS 실행
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## 데이터베이스 구조
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+### users Collection
 
-## Step 3: Modify your app
+```typescript
+{
+  userId: string;           // Firebase Auth UID (Document ID)
+  createdAt: Timestamp;
+  displayName?: string;
+}
+```
 
-Now that you have successfully run the app, let's make changes!
+### saved_movies Collection
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```typescript
+{
+  documentId: string;       // Auto-generated
+  userId: string;           // FK - 사용자 ID
+  savedAt: Timestamp;       // 저장 시간
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+  // TMDB API 데이터
+  id: number;               // TMDB 영화 ID
+  title: string;
+  original_title: string;
+  overview: string;
+  poster_path: string;
+  backdrop_path: string;
+  release_date: string;
+  genre_ids: number[];
+  vote_average: number;
+  vote_count: number;
+  popularity: number;
+  adult: boolean;
+  video: boolean;
+  original_language: string;
+}
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## 화면 구성
 
-## Congratulations! :tada:
+1. **HomeScreen** - 인기 영화 목록
+2. **SearchScreen** - 영화 검색
+3. **MovieDetailScreen** - 영화 상세 정보 및 저장
+4. **SavedMoviesScreen** - 저장한 영화 목록
 
-You've successfully run and modified your React Native App. :partying_face:
+## 개발 노트
 
-### Now what?
+- iOS 최소 버전: iOS 13.0
+- New Architecture 지원
+- TypeScript strict mode 사용
+- Firebase Modular SDK 사용
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## 문제 해결
 
-# Troubleshooting
+### iOS Pod 설치 오류
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+만약 `pod install` 중 오류가 발생하면:
 
-# Learn More
+```bash
+cd ios
+rm -rf Pods Podfile.lock
+bundle exec pod install --repo-update
+```
 
-To learn more about React Native, take a look at the following resources:
+### Firebase 설정 오류
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+`GoogleService-Info.plist` 파일이 올바른 위치에 있는지 확인하세요:
+- 위치: `ios/minipidia/GoogleService-Info.plist`
+
+## 라이선스
+
+MIT
